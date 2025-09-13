@@ -1,0 +1,74 @@
+{
+  "users": [
+    { "id": "user_demo", "classIds": ["class_6"], "preferredBoard": "cbse" }
+  ],
+  "classes": [
+    { "id": "class_6", "label": "Class 6" }
+  ],
+  "subjects": [
+    { "id": "sub_math_6_cbse", "classId": "class_6", "board": "cbse", "name": "Mathematics" },
+    { "id": "sub_sci_6_cbse",  "classId": "class_6", "board": "cbse", "name": "Science" },
+    { "id": "sub_math_6_icse", "classId": "class_6", "board": "icse", "name": "Mathematics" },
+    { "id": "sub_sci_6_icse",  "classId": "class_6", "board": "icse", "name": "Science" }
+  ],
+  "chapters": [
+    { "id": "cbse_sci_1",  "subjectId": "sub_sci_6_cbse",  "title": "Food: Where Does it Come From?" },
+    { "id": "cbse_sci_2",  "subjectId": "sub_sci_6_cbse",  "title": "Components of Food" },
+    { "id": "cbse_sci_3",  "subjectId": "sub_sci_6_cbse",  "title": "Fibre to Fabric" },
+    { "id": "cbse_sci_4",  "subjectId": "sub_sci_6_cbse",  "title": "Sorting Materials into Groups" },
+    { "id": "cbse_sci_5",  "subjectId": "sub_sci_6_cbse",  "title": "Separation of Substances" },
+    { "id": "cbse_sci_6",  "subjectId": "sub_sci_6_cbse",  "title": "Changes Around Us" },
+    { "id": "cbse_sci_7",  "subjectId": "sub_sci_6_cbse",  "title": "Getting to Know Plants" },
+    { "id": "cbse_sci_8",  "subjectId": "sub_sci_6_cbse",  "title": "Body Movements" },
+    { "id": "cbse_sci_9",  "subjectId": "sub_sci_6_cbse",  "title": "The Living Organisms and Their Surroundings" },
+    { "id": "cbse_sci_10", "subjectId": "sub_sci_6_cbse",  "title": "Motion and Measurement of Distances" },
+    { "id": "cbse_sci_11", "subjectId": "sub_sci_6_cbse",  "title": "Light, Shadows and Reflections" },
+    { "id": "cbse_sci_12", "subjectId": "sub_sci_6_cbse",  "title": "Electricity and Circuits" },
+    { "id": "cbse_sci_13", "subjectId": "sub_sci_6_cbse",  "title": "Fun with Magnets" },
+    { "id": "cbse_sci_14", "subjectId": "sub_sci_6_cbse",  "title": "Water" },
+    { "id": "cbse_sci_15", "subjectId": "sub_sci_6_cbse",  "title": "Air Around Us" },
+    { "id": "cbse_sci_16", "subjectId": "sub_sci_6_cbse",  "title": "Garbage In, Garbage Out" },
+
+    { "id": "cbse_math_1",  "subjectId": "sub_math_6_cbse", "title": "Knowing Our Numbers" },
+    { "id": "cbse_math_2",  "subjectId": "sub_math_6_cbse", "title": "Whole Numbers" },
+    { "id": "cbse_math_3",  "subjectId": "sub_math_6_cbse", "title": "Playing with Numbers" },
+    { "id": "cbse_math_4",  "subjectId": "sub_math_6_cbse", "title": "Basic Geometrical Ideas" },
+    { "id": "cbse_math_5",  "subjectId": "sub_math_6_cbse", "title": "Understanding Elementary Shapes" },
+    { "id": "cbse_math_6",  "subjectId": "sub_math_6_cbse", "title": "Integers" },
+    { "id": "cbse_math_7",  "subjectId": "sub_math_6_cbse", "title": "Fractions" },
+    { "id": "cbse_math_8",  "subjectId": "sub_math_6_cbse", "title": "Decimals" },
+    { "id": "cbse_math_9",  "subjectId": "sub_math_6_cbse", "title": "Data Handling" },
+    { "id": "cbse_math_10", "subjectId": "sub_math_6_cbse", "title": "Mensuration" },
+    { "id": "cbse_math_11", "subjectId": "sub_math_6_cbse", "title": "Algebra" },
+    { "id": "cbse_math_12", "subjectId": "sub_math_6_cbse", "title": "Ratio and Proportion" },
+    { "id": "cbse_math_13", "subjectId": "sub_math_6_cbse", "title": "Symmetry" },
+    { "id": "cbse_math_14", "subjectId": "sub_math_6_cbse", "title": "Practical Geometry" },
+
+    { "id": "icse_math_1",  "subjectId": "sub_math_6_icse", "title": "Number System" },
+    { "id": "icse_math_2",  "subjectId": "sub_math_6_icse", "title": "Ratio and Proportion" },
+    { "id": "icse_math_3",  "subjectId": "sub_math_6_icse", "title": "Algebra" },
+    { "id": "icse_math_4",  "subjectId": "sub_math_6_icse", "title": "Geometry" },
+    { "id": "icse_math_5",  "subjectId": "sub_math_6_icse", "title": "Mensuration" },
+    { "id": "icse_math_6",  "subjectId": "sub_math_6_icse", "title": "Data Handling" },
+    { "id": "icse_math_7",  "subjectId": "sub_math_6_icse", "title": "Integers and Operations" },
+    { "id": "icse_math_8",  "subjectId": "sub_math_6_icse", "title": "Fractions and Decimals" },
+    { "id": "icse_math_9",  "subjectId": "sub_math_6_icse", "title": "Sets (Basics)" },
+    { "id": "icse_math_10", "subjectId": "sub_math_6_icse", "title": "Perimeter and Area" },
+
+    { "id": "icse_sci_1",  "subjectId": "sub_sci_6_icse", "title": "Introducing Science" },
+    { "id": "icse_sci_2",  "subjectId": "sub_sci_6_icse", "title": "Matter" },
+    { "id": "icse_sci_3",  "subjectId": "sub_sci_6_icse", "title": "Physical Quantities and Measurement" },
+    { "id": "icse_sci_4",  "subjectId": "sub_sci_6_icse", "title": "Force" },
+    { "id": "icse_sci_5",  "subjectId": "sub_sci_6_icse", "title": "Simple Machines" },
+    { "id": "icse_sci_6",  "subjectId": "sub_sci_6_icse", "title": "Light" },
+    { "id": "icse_sci_7",  "subjectId": "sub_sci_6_icse", "title": "Magnetism" },
+    { "id": "icse_sci_8",  "subjectId": "sub_sci_6_icse", "title": "Plant Life" },
+    { "id": "icse_sci_9",  "subjectId": "sub_sci_6_icse", "title": "The Cell" },
+    { "id": "icse_sci_10", "subjectId": "sub_sci_6_icse", "title": "Human Body" },
+    { "id": "icse_sci_11", "subjectId": "sub_sci_6_icse", "title": "Health and Hygiene" },
+    { "id": "icse_sci_12", "subjectId": "sub_sci_6_icse", "title": "Adaptation" },
+    { "id": "icse_sci_13", "subjectId": "sub_sci_6_icse", "title": "Air" },
+    { "id": "icse_sci_14", "subjectId": "sub_sci_6_icse", "title": "Water" },
+    { "id": "icse_sci_15", "subjectId": "sub_sci_6_icse", "title": "Physical & Chemical Changes" }
+  ]
+}

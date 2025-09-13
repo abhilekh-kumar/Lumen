@@ -1,103 +1,168 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import React, { useEffect, useState } from "react";
+import AuthScreen from "@/components/screens/AuthScreen";
+import LoadingScreen from "@/components/ui/LoadingScreen";
+import ExtendedLoginScreen from "@/components/screens/ExtendedLoginScreen";
+import DashboardScreen from "@/components/screens/DashboardScreen";
+
+import type { User } from "firebase/auth";
+import {
+  watchAuth,
+  signInParent,
+  completeRedirectIfNeeded,
+} from "@/lib/authClient";
+
+// Firestore for parent profile bootstrap
+import { db } from "@/lib/firebase";
+import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
+
+// Students helper: latest student + local image key
+import { listStudents, studentImageKey } from "@/lib/student";
+import type { StudentDoc } from "@/lib/student";
+
+type ParentProfile = {
+  uid: string;
+  dob?: string | null;
+  phone?: string | null;
+};
+
+export default function Page() {
+  const [user, setUser] = useState<User | null>(null);
+  const [authInit, setAuthInit] = useState(true);
+
+  const [profile, setProfile] = useState<ParentProfile | null>(null);
+  const [profileLoading, setProfileLoading] = useState(false);
+
+  // Keep as any to satisfy current DashboardScreen usage (expects id/name/grade/board at minimum)
+  const [initialStudent, setInitialStudent] = useState<any | null>(null);
+  const [initialAvatarNeeded, setInitialAvatarNeeded] =
+    useState<boolean>(false);
+  const [studentLoading, setStudentLoading] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    let unsub: (() => void) | null = null;
+
+    // 1) Finish any pending redirect sign-in before installing the auth listener [3]
+    completeRedirectIfNeeded()
+      .catch(() => null)
+      .finally(() => {
+        if (!active) return;
+
+        // 2) Auth listener after redirect is handled [3]
+        unsub = watchAuth(async (u) => {
+          if (!active) return;
+
+          setUser(u);
+          setAuthInit(false);
+
+          if (!u) {
+            setProfile(null);
+            setInitialStudent(null);
+            setInitialAvatarNeeded(false);
+            return;
+          }
+
+          // 3) Ensure parent profile exists at parents/{uid} [1]
+          setProfileLoading(true);
+          try {
+            const ref = doc(db, "parents", u.uid);
+            const snap = await getDoc(ref); // one-time read [1]
+            if (!snap.exists()) {
+              await setDoc(
+                ref,
+                {
+                  uid: u.uid,
+                  dob: null,
+                  phone: null,
+                  createdAt: serverTimestamp(),
+                  updatedAt: serverTimestamp(),
+                },
+                { merge: true }
+              );
+              const createdSnap = await getDoc(ref); // hydrate after upsert [1]
+              setProfile(
+                (createdSnap.data() as ParentProfile) ?? {
+                  uid: u.uid,
+                  dob: null,
+                  phone: null,
+                }
+              );
+            } else {
+              setProfile(snap.data() as ParentProfile);
+            }
+          } finally {
+            if (active) setProfileLoading(false);
+          }
+
+          // 4) Fetch latest student and narrow to a single StudentDoc via Array.isArray guard [1][2]
+          setStudentLoading(true);
+          try {
+            const rowsMaybe = (await listStudents(u.uid, 1)) as unknown; // could be StudentDoc[] from helper
+            let mostRecent: StudentDoc | null = null; // target type for downstream use
+            if (Array.isArray(rowsMaybe) && rowsMaybe.length > 0) {
+              mostRecent = rowsMaybe as unknown as StudentDoc; // safe first element pick
+            }
+
+            setInitialStudent(mostRecent);
+
+            if (mostRecent) {
+              const key = studentImageKey(u.uid, mostRecent.id);
+              const local =
+                typeof window !== "undefined"
+                  ? localStorage.getItem(key)
+                  : null; // string | null [5]
+              setInitialAvatarNeeded(!local);
+            } else {
+              setInitialAvatarNeeded(false);
+            }
+          } finally {
+            if (active) setStudentLoading(false);
+          }
+        });
+      });
+
+    return () => {
+      active = false;
+      if (unsub) unsub();
+    };
+  }, []);
+
+  const handleLogin = async () => {
+    await signInParent(); // popup-first; redirect fallback handled in auth client [3]
+  };
+
+  // Auth bootstrap
+  if (authInit) return <LoadingScreen />; // waits for redirect completion + auth state [3]
+
+  // Not signed in
+  if (!user) return <AuthScreen onLogin={handleLogin} />; // show login screen [3]
+
+  // Parent profile bootstrap
+  if (profileLoading || !profile) return <LoadingScreen />; // wait for parents/{uid} init [1]
+
+  // Extended profile capture
+  if (!profile.dob) {
+    return (
+      <ExtendedLoginScreen
+        userUid={user.uid}
+        initialDob={profile.dob ?? ""}
+        initialPhone={profile.phone ?? ""}
+        onComplete={(next) => setProfile(next)}
+      />
+    );
+  }
+
+  // Wait for latest student lookup
+  if (studentLoading) return <LoadingScreen />; // avoid rendering dashboard until student check finished [1]
+
+  // Dashboard gets parentUid, latest student (or null), and whether to prompt for avatar locally
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+    <DashboardScreen
+      parentUid={user.uid}
+      initialStudent={initialStudent}
+      initialAvatarNeeded={initialAvatarNeeded}
+    />
   );
 }
